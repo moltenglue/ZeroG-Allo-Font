@@ -1,0 +1,220 @@
+{
+  "format": 10,
+  "name": "Allo Typography for StarPilot",
+  "modules": [
+    {
+      "id": "allo-font",
+      "name": "Allo Readability Font",
+      "author": "moltenglue",
+      "version": "1.0.0",
+      "experimental": true,
+      "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — optically tuned rounded typography with disambiguated 1/I/l/0/O glyphs, open tabular 4/6/9 speed numerals, higher small-text floors, and lighter-weight secondary metadata for comma 4.",
+      "notes": "Open Galaxy → ZeroG → Installed → Allo Readability Font → Settings to adjust presets, density trimming, speed numerals, mixed-case alerts, or minimum comma 4 font size (16–24 px). Standalone UI extension: no SCons rebuild and no driving changes. Disable and restart while parked to restore stock StarPilot fonts.",
+      "pictures": [
+        "pictures/preview_home_settings.png",
+        "pictures/preview_onroad_alerts.png"
+      ],
+      "settings": [
+        {
+          "id": "enabled",
+          "label": "Enable Allo Font & Readability",
+          "description": "Apply Allo v1.2.5 typeface and comma 4 legibility tuning across StarPilot UI screens.",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "readability_preset",
+          "label": "Readability Preset",
+          "description": "Large & Airy adds gentle optical lift and generous floors on comma 4. Allo Font Only swaps the font without resizing.",
+          "type": "select",
+          "choices": [
+            "Large & Airy",
+            "Balanced",
+            "Allo Font Only"
+          ],
+          "default": "Large & Airy"
+        },
+        {
+          "id": "reduce_density",
+          "label": "Reduce Screen Density",
+          "description": "Trim tiny micro-captions on comma 4 (8px weather credit, 7-char Home commit hash, and verbose secondary clauses).",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "allo_speed_numerals",
+          "label": "Allo Speed Numerals",
+          "description": "Use Allo tabular display numerals (open 4, 6, 9) for MAX speed and Speed Limit signs without faux-bold blur.",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "mixed_case_alerts",
+          "label": "Mixed-Case Alerts",
+          "description": "Keep natural mixed-case capitalization and a 26px minimum title size on comma 4 driving alerts.",
+          "type": "toggle",
+          "default": true
+        },
+        {
+          "id": "min_compact_size",
+          "label": "Minimum Comma 4 Font Size (px)",
+          "description": "Lowest permitted text size on comma 4 screens when readability presets are active.",
+          "type": "slider",
+          "min": 16,
+          "max": 24,
+          "step": 1,
+          "default": 20
+        }
+      ],
+      "port": {
+        "platforms": [],
+        "dashcam": false,
+        "firmware": {},
+        "extension": {
+          "version": 1,
+          "access": [
+            "python",
+            "display"
+          ],
+          "bindings": {
+            "openpilot.selfdrive.ui.ui:main": {
+              "handler": "on_ui_main",
+              "when": "enabled"
+            },
+            "openpilot.starpilot.ui.presentation:shared_gui_fonts": {
+              "handler": "on_shared_gui_fonts",
+              "when": "enabled"
+            },
+            "openpilot.starpilot.ui.presentation:BitmapFonts._optical_style": {
+              "handler": "on_optical_style",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.umbra.umbra_home:install_home": {
+              "handler": "on_install_home",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.umbra.settings:install": {
+              "handler": "on_install_umbra",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad_weather:render_weather": {
+              "handler": "on_render_weather",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad_alerts:AlertRenderer._compact": {
+              "handler": "on_compact_alert",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad_navigation:NavigationCard._render_pill": {
+              "handler": "on_nav_pill",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad_navigation:NavigationCard._render_card": {
+              "handler": "on_nav_card",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad:OnroadView._driving_mode": {
+              "handler": "on_driving_mode",
+              "when": "enabled",
+              "optional": true
+            },
+            "openpilot.starpilot.ui.onroad:OnroadView._clock": {
+              "handler": "on_clock",
+              "when": "enabled",
+              "optional": true
+            }
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "extension/OFL.txt",
+          "size": 4433,
+          "sha256": "abd0d6f604be7d1471efaa0bf89bca030d4a666437bfb507b85974d127902690"
+        },
+        {
+          "path": "extension/allo_runtime.py",
+          "size": 43793,
+          "sha256": "ba5212ffc57740c551998911e0f9f50eaa54cd9f412efb3e877202cdaa6cb2ce"
+        },
+        {
+          "path": "extension/fonts/Allo-Bold.png",
+          "size": 229501,
+          "sha256": "03e1af73f7d5434fdf57aa2b1401c13fcb0a70d6b6632ded4850b6c5e8cdb53b"
+        },
+        {
+          "path": "extension/fonts/Allo-Bold.txt",
+          "size": 17946,
+          "sha256": "654c185c55eaa026b888b4f79fc04bae126c1b7875362f50dc7f3b91f1ad7ebd"
+        },
+        {
+          "path": "extension/fonts/Allo-Medium.png",
+          "size": 229291,
+          "sha256": "53f381a59b7914062eea997c4175959cf314e0381d183d5342f1e4c1b062c458"
+        },
+        {
+          "path": "extension/fonts/Allo-Medium.txt",
+          "size": 17990,
+          "sha256": "4f9461ccfac78553ecd04b5f10860c46b6155522b4b81e755c50189ba6ad0532"
+        },
+        {
+          "path": "extension/fonts/Allo-Regular.png",
+          "size": 228874,
+          "sha256": "478e375aa2a1acc410751c1436ce960f9ac8ffc029f229adf42da3a5b42f12ea"
+        },
+        {
+          "path": "extension/fonts/Allo-Regular.txt",
+          "size": 17995,
+          "sha256": "6e8bde6f8e73980f327fbd75dabab89e8b5a3a50edea957a383d85d7ba2365f8"
+        },
+        {
+          "path": "extension/fonts/Allo-SemiBold.png",
+          "size": 228437,
+          "sha256": "877f87e4e7fdd7cc54f96be5334f0f773ec13d58b6d5b2b6036df0b89b506e76"
+        },
+        {
+          "path": "extension/fonts/Allo-SemiBold.txt",
+          "size": 17998,
+          "sha256": "c667b3ad0f46bef8498a4a26358fc182d22014003e38bbd4c38141f64c8c9dff"
+        },
+        {
+          "path": "extension/fonts/Allo-Speed.png",
+          "size": 18901,
+          "sha256": "3337cfae435edd149a60f9d52954a1538af75d3dcd68dbf200309f62da4ff1a0"
+        },
+        {
+          "path": "extension/fonts/Allo-Speed.txt",
+          "size": 1844,
+          "sha256": "e09c73b732711f6e17ce3f7517f58cd0cb29dd7aace6cd74ae464a5e9cae370a"
+        },
+        {
+          "path": "extension/fonts/manifest.json",
+          "size": 4622,
+          "sha256": "21b6e9d21ad19e9b7d9b18ae9dc08ae9634a161b54e5cf9d0796f398d3b67bcf"
+        },
+        {
+          "path": "extension/hooks.py",
+          "size": 3409,
+          "sha256": "6507c2b28a18ca7619eb4d244b7c357352817b065c11893dfe34b8d338111d77"
+        },
+        {
+          "path": "pictures/preview_home_settings.png",
+          "size": 221184,
+          "sha256": "57d61a37f4ec9e886f06ca3b7938ad67c22dab0de29b8950bf4d4df14f472c5d"
+        },
+        {
+          "path": "pictures/preview_onroad_alerts.png",
+          "size": 249686,
+          "sha256": "b7970377b661c7d1594f1fbe4198c980411076af1635c4cfeb20cdca8ec824ae"
+        }
+      ]
+    }
+  ]
+}

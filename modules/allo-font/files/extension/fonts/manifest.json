@@ -1,0 +1,217 @@
+{
+  "format": 1,
+  "source": {
+    "family": "Allo",
+    "version": "1.2.5",
+    "url": "https://github.com/joshpuckett/allo/releases/tag/v1.2.5",
+    "license": "SIL Open Font License 1.1",
+    "file": "AlloVariable.ttf",
+    "sha256": "57288cb3d84ea5646abbe4b0402baa81bfab62f83b41dfd9819e0b8b4746bb0e"
+  },
+  "bitmap_base": 200,
+  "baseline": 160,
+  "atlases": [
+    {
+      "stem": "Allo-Regular",
+      "font_px": 165,
+      "axes": {
+        "opsz": 10,
+        "wght": 430,
+        "ROND": 50
+      },
+      "features": [
+        "ss02",
+        "ss03"
+      ],
+      "atlas": [
+        2048,
+        2048
+      ],
+      "used_height": 1132,
+      "glyph_count": 190,
+      "H_metrics": {
+        "h": 121,
+        "yoff": 40,
+        "xadv": 123
+      },
+      "zero_metrics": {
+        "h": 123,
+        "yoff": 39,
+        "xadv": 105
+      },
+      "files": [
+        {
+          "file": "Allo-Regular.png",
+          "bytes": 228874,
+          "sha256": "478e375aa2a1acc410751c1436ce960f9ac8ffc029f229adf42da3a5b42f12ea"
+        },
+        {
+          "file": "Allo-Regular.txt",
+          "bytes": 17995,
+          "sha256": "6e8bde6f8e73980f327fbd75dabab89e8b5a3a50edea957a383d85d7ba2365f8"
+        }
+      ]
+    },
+    {
+      "stem": "Allo-Medium",
+      "font_px": 165,
+      "axes": {
+        "opsz": 10,
+        "wght": 520,
+        "ROND": 50
+      },
+      "features": [
+        "ss02",
+        "ss03"
+      ],
+      "atlas": [
+        2048,
+        2048
+      ],
+      "used_height": 1157,
+      "glyph_count": 190,
+      "H_metrics": {
+        "h": 121,
+        "yoff": 40,
+        "xadv": 123
+      },
+      "zero_metrics": {
+        "h": 123,
+        "yoff": 39,
+        "xadv": 107
+      },
+      "files": [
+        {
+          "file": "Allo-Medium.png",
+          "bytes": 229291,
+          "sha256": "53f381a59b7914062eea997c4175959cf314e0381d183d5342f1e4c1b062c458"
+        },
+        {
+          "file": "Allo-Medium.txt",
+          "bytes": 17990,
+          "sha256": "4f9461ccfac78553ecd04b5f10860c46b6155522b4b81e755c50189ba6ad0532"
+        }
+      ]
+    },
+    {
+      "stem": "Allo-SemiBold",
+      "font_px": 165,
+      "axes": {
+        "opsz": 12,
+        "wght": 620,
+        "ROND": 50
+      },
+      "features": [
+        "ss02",
+        "ss03",
+        "tnum"
+      ],
+      "atlas": [
+        2048,
+        2048
+      ],
+      "used_height": 1175,
+      "glyph_count": 190,
+      "H_metrics": {
+        "h": 121,
+        "yoff": 40,
+        "xadv": 122
+      },
+      "zero_metrics": {
+        "h": 123,
+        "yoff": 39,
+        "xadv": 105
+      },
+      "files": [
+        {
+          "file": "Allo-SemiBold.png",
+          "bytes": 228437,
+          "sha256": "877f87e4e7fdd7cc54f96be5334f0f773ec13d58b6d5b2b6036df0b89b506e76"
+        },
+        {
+          "file": "Allo-SemiBold.txt",
+          "bytes": 17998,
+          "sha256": "c667b3ad0f46bef8498a4a26358fc182d22014003e38bbd4c38141f64c8c9dff"
+        }
+      ]
+    },
+    {
+      "stem": "Allo-Bold",
+      "font_px": 165,
+      "axes": {
+        "opsz": 16,
+        "wght": 720,
+        "ROND": 50
+      },
+      "features": [
+        "ss02",
+        "ss03"
+      ],
+      "atlas": [
+        2048,
+        2048
+      ],
+      "used_height": 1191,
+      "glyph_count": 190,
+      "H_metrics": {
+        "h": 122,
+        "yoff": 39,
+        "xadv": 120
+      },
+      "zero_metrics": {
+        "h": 124,
+        "yoff": 38,
+        "xadv": 109
+      },
+      "files": [
+        {
+          "file": "Allo-Bold.png",
+          "bytes": 229501,
+          "sha256": "03e1af73f7d5434fdf57aa2b1401c13fcb0a70d6b6632ded4850b6c5e8cdb53b"
+        },
+        {
+          "file": "Allo-Bold.txt",
+          "bytes": 17946,
+          "sha256": "654c185c55eaa026b888b4f79fc04bae126c1b7875362f50dc7f3b91f1ad7ebd"
+        }
+      ]
+    },
+    {
+      "stem": "Allo-Speed",
+      "font_px": 165,
+      "axes": {
+        "opsz": 30,
+        "wght": 720,
+        "ROND": 45
+      },
+      "features": [
+        "tnum",
+        "ss03"
+      ],
+      "atlas": [
+        512,
+        512
+      ],
+      "used_height": 402,
+      "glyph_count": 17,
+      "H_metrics": null,
+      "zero_metrics": {
+        "h": 125,
+        "yoff": 37,
+        "xadv": 103
+      },
+      "files": [
+        {
+          "file": "Allo-Speed.png",
+          "bytes": 18901,
+          "sha256": "3337cfae435edd149a60f9d52954a1538af75d3dcd68dbf200309f62da4ff1a0"
+        },
+        {
+          "file": "Allo-Speed.txt",
+          "bytes": 1844,
+          "sha256": "e09c73b732711f6e17ce3f7517f58cd0cb29dd7aace6cd74ae464a5e9cae370a"
+        }
+      ]
+    }
+  ]
+}
