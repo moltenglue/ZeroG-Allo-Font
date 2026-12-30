@@ -6,9 +6,9 @@
       "id": "allo-font",
       "name": "Allo Readability Font",
       "author": "moltenglue",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "experimental": true,
-      "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — optically tuned rounded typography with disambiguated 1/I/l/0/O glyphs, open tabular 4/6/9 speed numerals, higher small-text floors, and lighter-weight secondary metadata for comma 4.",
+      "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — tuned for comma 4 with wght=200/opsz=9 small text bodies, opsz<=12 UI axes, universal tabular figures (tnum), contextual alternates (calt/case), disambiguated 1/I/l/0/O glyphs, and unscrunched spacing.",
       "notes": "Open Galaxy → ZeroG → Installed → Allo Readability Font → Settings to adjust presets, density trimming, speed numerals, mixed-case alerts, or minimum comma 4 font size (16–24 px). Standalone UI extension: no SCons rebuild and no driving changes. Disable and restart while parked to restore stock StarPilot fonts.",
       "pictures": [
         "pictures/preview_home_settings.png",
@@ -141,63 +141,63 @@
         },
         {
           "path": "extension/allo_runtime.py",
-          "size": 43793,
-          "sha256": "ba5212ffc57740c551998911e0f9f50eaa54cd9f412efb3e877202cdaa6cb2ce"
+          "size": 45468,
+          "sha256": "742e8b9df158fac2b55e2f1d1bf49a9a257f1f3b7c741d9526c7952c3502afd3"
         },
         {
           "path": "extension/fonts/Allo-Bold.png",
-          "size": 229501,
-          "sha256": "03e1af73f7d5434fdf57aa2b1401c13fcb0a70d6b6632ded4850b6c5e8cdb53b"
+          "size": 228968,
+          "sha256": "c8f2d80ff7c788a14e70df3b09f01a9f6950a4cc124907c475bc1da3ef915d5b"
         },
         {
           "path": "extension/fonts/Allo-Bold.txt",
-          "size": 17946,
-          "sha256": "654c185c55eaa026b888b4f79fc04bae126c1b7875362f50dc7f3b91f1ad7ebd"
+          "size": 17995,
+          "sha256": "493b894c0f3855fc586e427a5ae44bb639f8ae9c28433acc0f0445aa136f512f"
         },
         {
           "path": "extension/fonts/Allo-Medium.png",
-          "size": 229291,
-          "sha256": "53f381a59b7914062eea997c4175959cf314e0381d183d5342f1e4c1b062c458"
+          "size": 224214,
+          "sha256": "0444b997fedcf14abb1112400fac12ccff2505f38565b5d040566c491f667bcf"
         },
         {
           "path": "extension/fonts/Allo-Medium.txt",
-          "size": 17990,
-          "sha256": "4f9461ccfac78553ecd04b5f10860c46b6155522b4b81e755c50189ba6ad0532"
+          "size": 17999,
+          "sha256": "f0d8090cd5c01e1cf61ca86ea359598f9c8caeaa743c878ad263edd5c1cef458"
         },
         {
           "path": "extension/fonts/Allo-Regular.png",
-          "size": 228874,
-          "sha256": "478e375aa2a1acc410751c1436ce960f9ac8ffc029f229adf42da3a5b42f12ea"
+          "size": 220130,
+          "sha256": "6a01a39727bd927e52723680198bd1e580455d0d1271f33a671c52c5d363076f"
         },
         {
           "path": "extension/fonts/Allo-Regular.txt",
-          "size": 17995,
-          "sha256": "6e8bde6f8e73980f327fbd75dabab89e8b5a3a50edea957a383d85d7ba2365f8"
+          "size": 17985,
+          "sha256": "119eff105bb05a01d18c16d167a112ac3a8d8518ea577dd9cad16800ab62500c"
         },
         {
           "path": "extension/fonts/Allo-SemiBold.png",
-          "size": 228437,
-          "sha256": "877f87e4e7fdd7cc54f96be5334f0f773ec13d58b6d5b2b6036df0b89b506e76"
+          "size": 228958,
+          "sha256": "823a4a637b7617ad804db89893ee171698464dd7d1225bdac2f9c854b7f719f3"
         },
         {
           "path": "extension/fonts/Allo-SemiBold.txt",
-          "size": 17998,
-          "sha256": "c667b3ad0f46bef8498a4a26358fc182d22014003e38bbd4c38141f64c8c9dff"
+          "size": 17996,
+          "sha256": "7c5ba942daaa91cfd380e8432b9bae8f81fd871ad116b5df3279372cb8b96ace"
         },
         {
           "path": "extension/fonts/Allo-Speed.png",
-          "size": 18901,
-          "sha256": "3337cfae435edd149a60f9d52954a1538af75d3dcd68dbf200309f62da4ff1a0"
+          "size": 18951,
+          "sha256": "11bd14584d01b2326ce3e89c80889f8dc844d08e697433a5832518a5653d7030"
         },
         {
           "path": "extension/fonts/Allo-Speed.txt",
-          "size": 1844,
-          "sha256": "e09c73b732711f6e17ce3f7517f58cd0cb29dd7aace6cd74ae464a5e9cae370a"
+          "size": 1841,
+          "sha256": "ddafd77cf856045008910806608d96a847be7464b9bf1f5ec6cbfad76122a186"
         },
         {
           "path": "extension/fonts/manifest.json",
-          "size": 4622,
-          "sha256": "21b6e9d21ad19e9b7d9b18ae9dc08ae9634a161b54e5cf9d0796f398d3b67bcf"
+          "size": 5437,
+          "sha256": "dfdb9a171af37e896f7388d8bca0a2c74a280fc5ff91013f20034ff11f3102c5"
         },
         {
           "path": "extension/hooks.py",
@@ -206,13 +206,13 @@
         },
         {
           "path": "pictures/preview_home_settings.png",
-          "size": 221184,
-          "sha256": "57d61a37f4ec9e886f06ca3b7938ad67c22dab0de29b8950bf4d4df14f472c5d"
+          "size": 222952,
+          "sha256": "d4b2eee7de7faa5bf83ba99eba039f924970ce0c8eb255b26498abe61250170a"
         },
         {
           "path": "pictures/preview_onroad_alerts.png",
-          "size": 249686,
-          "sha256": "b7970377b661c7d1594f1fbe4198c980411076af1635c4cfeb20cdca8ec824ae"
+          "size": 246175,
+          "sha256": "311cccc14451c8ef892730e80136a180f8d90b8ce7171cdb621c0fc9113fc2d0"
         }
       ]
     }

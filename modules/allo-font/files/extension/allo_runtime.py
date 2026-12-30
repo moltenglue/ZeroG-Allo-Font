@@ -86,9 +86,14 @@ def load_allo_bmfont(rl, stem: str):
 
 
 def _weight_stem_map(FontWeight, big_ui: bool) -> dict:
+  # On comma 4 (BIG_UI=False), StarPilot aliases FontWeight.NORMAL == FontWeight.MEDIUM
+  # ("Inter-Medium.ttf") across Umbra small text bodies and menu_rows.lines().
+  # Map both to Allo-Regular (wght=200, opsz=9) on compact displays so every small body
+  # stays <=200 weight, measurement matches drawing, and comma 4 saves 1 VRAM atlas.
+  medium_stem = "Allo-Medium" if big_ui else "Allo-Regular"
   return {
-    FontWeight.NORMAL: "Allo-Regular" if big_ui else "Allo-Medium",
-    FontWeight.MEDIUM: "Allo-Medium",
+    FontWeight.NORMAL: "Allo-Regular",
+    FontWeight.MEDIUM: medium_stem,
     FontWeight.SEMI_BOLD: "Allo-SemiBold",
     FontWeight.BOLD: "Allo-Bold",
     FontWeight.ROMAN: "Allo-Regular",
@@ -239,6 +244,36 @@ def clamp_lines(lines_fn, text: str, size: int, bold: bool, width: float, max_li
   return tuple(trimmed)
 
 
+def wrap_ssid(lines_fn, ssid: str, size: int, width: float, max_lines: int = 2) -> tuple[str, ...]:
+  """Wrap Wi-Fi SSIDs cleanly at _, -, ., or space boundaries before splitting mid-token."""
+  tokens = re.findall(r"[^_\-. ]+[_\-. ]*", str(ssid))
+  if len(tokens) <= 1:
+    return clamp_lines(lines_fn, ssid, size, True, width, max_lines)
+  rows: list[str] = []
+  cur = ""
+  for tok in tokens:
+    cand = cur + tok
+    if not cur or len(lines_fn(cand, size, True, width)) == 1:
+      cur = cand
+      continue
+    rows.append(cur.rstrip())
+    if len(rows) == max_lines:
+      last = rows[-1].rstrip("_- .")
+      while last and len(lines_fn(last + "…", size, True, width)) > 1:
+        last = last[:-1].rstrip("_- .")
+      rows[-1] = (last + "…") if last else "…"
+      return tuple(rows)
+    cur = tok
+  if cur.strip():
+    rows.append(cur.rstrip())
+  if len(rows) > max_lines:
+    last = rows[max_lines - 1].rstrip("_- .")
+    while last and len(lines_fn(last + "…", size, True, width)) > 1:
+      last = last[:-1].rstrip("_- .")
+    rows = [*rows[: max_lines - 1], (last + "…") if last else "…"]
+  return tuple(rows)
+
+
 def patch_home_compact(settings: dict) -> None:
   """Improve comma 4 Home legibility: >=min_compact_size floor, lighter date, optional SHA drop."""
   global _HOME_PATCHED
@@ -256,7 +291,7 @@ def patch_home_compact(settings: dict) -> None:
 
   min_sz = _min_size(settings)
   trim = _reduce_density(settings)
-  meta_ink = rl.Color(208, 198, 228, 255)
+  meta_ink = rl.Color(226, 218, 244, 255)
 
   def compact_allo(self, state):
     def image(tex, x, y, w, h, tint):
@@ -380,7 +415,7 @@ def patch_umbra_screens(settings: dict) -> None:
     words, size = deep_fit(self.page.title, 132, 28, 114)
     top = r.y + 64
     for j, s in enumerate(words):
-      umbra_deep_settings.write(s, r.x + 15, top + j * (size + 3), size, bold=True)
+      umbra_deep_settings.write(s, r.x + 15, top + j * (size + 4), size, bold=True)
     umbra_deep_settings.write("Index", r.x + 15, r.y + r.height - 42, max(20, min_sz), color)
     rl.draw_line_ex(rl.Vector2(r.x + 82, r.y + r.height - 34), rl.Vector2(r.x + 88, r.y + r.height - 29), 2, color)
     rl.draw_line_ex(rl.Vector2(r.x + 88, r.y + r.height - 29), rl.Vector2(r.x + 82, r.y + r.height - 24), 2, color)
@@ -396,11 +431,11 @@ def patch_umbra_screens(settings: dict) -> None:
     draw_label(title, r.x + 12, r.y + 12, 24, color)
     value = short_clause(str(button.value)) if trim else str(button.value)
     title_width = int(r.width) - (112 if step else 0) - 60
-    words, size = deep_fit(title, title_width, 23 if value else 26, 50 if value else 84)
-    title_top = r.y + 10
+    words, size = deep_fit(title, title_width, 23 if value else 26, 52 if value else 84)
+    title_top = r.y + 9
     for j, s in enumerate(words):
-      umbra_deep_settings.write(s, r.x + 44, title_top + j * (size + 2), size, INK, bold=True)
-    title_bottom = title_top + len(words) * (size + 2)
+      umbra_deep_settings.write(s, r.x + 44, title_top + j * (size + 3), size, INK, bold=True)
+    title_bottom = title_top + len(words) * (size + 3)
     if value:
       state = binary_state(button)
       onoff = state is not None and not step
@@ -414,9 +449,9 @@ def patch_umbra_screens(settings: dict) -> None:
       vlines = clamp_lines(menu_rows.lines, value, v_size, False, v_width, 1 if trim else 2)
       v_font = gui_app.font(FontWeight.ROMAN)
       v_ink = SECONDARY if available and not passive else MUTED
-      base_vy = max(title_bottom + 4, r.y + r.height - 10 - len(vlines) * (v_size + 2))
+      base_vy = max(title_bottom + 6, r.y + r.height - 10 - len(vlines) * (v_size + 3))
       for j, s in enumerate(vlines):
-        vy = base_vy + j * (v_size + 2)
+        vy = base_vy + j * (v_size + 3)
         rl.draw_text_ex(v_font, s, rl.Vector2(round(r.x + (44 if onoff else 13)), round(vy)), v_size, 0, v_ink)
     if not passive and not step:
       cx, cy = r.x + r.width - 16, r.y + r.height / 2
@@ -427,7 +462,7 @@ def patch_umbra_screens(settings: dict) -> None:
   umbra_deep_settings.SectionSpread.paint_guide = paint_guide_allo
   umbra_deep_settings.SectionSpread.paint_entry = paint_entry_allo
 
-  # 2. Menu rows: lighter Allo-Regular body, higher floor, concise 2-line cap with toggle clearance
+  # 2. Menu rows: lighter Allo-Regular (wght=200, opsz=9) body, generous toggle clearance & leading
   def row_allo(item):
     from openpilot.selfdrive.ui.mici.widgets.button import BigButton, BigMultiToggle, BigToggle, GreyBigButton
     from openpilot.starpilot.ui.umbra.umbra_controls import binary_state, draw_state
@@ -453,15 +488,15 @@ def patch_umbra_screens(settings: dict) -> None:
       key = (item.text, item.value)
       text = " ".join(str(getattr(item, "trial_title", item.text)).split())
       decorated = not getattr(item, "model_card", False) and bool(text)
-      title = menu_rows.lines(text[:1].upper() + text[1:], 29, True, (408 if switch else 455) - (45 if decorated else 0))
+      title = menu_rows.lines(text[:1].upper() + text[1:], 29, True, (400 if switch else 452) - (45 if decorated else 0))
       raw_val = short_clause(str(item.value)) if trim and item.value else str(item.value)
       body_size = max(20, min_sz)
-      body_width = 408 if switch else 456
+      body_width = 400 if switch else 452
       if raw_val:
         value = clamp_lines(menu_rows.lines, raw_val, body_size, False, body_width, 2 if trim else 3)
       else:
         value = ()
-      h = max(100, 18 + len(title) * 30 + len(value) * (body_size + 2) + (4 if value else 0))
+      h = max(100, 18 + len(title) * 30 + len(value) * (body_size + 4) + (6 if value else 0))
       item.set_rect(rl.Rectangle(item.rect.x, item.rect.y, 516, h))
 
     def render(_):
@@ -488,11 +523,11 @@ def patch_umbra_screens(settings: dict) -> None:
           rl.draw_text_ex(gui_app.font(FontWeight.BOLD), s, rl.Vector2(x + 16 + lead, pos), 29, 0, INK if item.enabled else MUTED)
           pos += 30
       if value:
-        pos += 2
+        pos += 4
         body_font = gui_app.font(FontWeight.ROMAN)
         for s in value:
           rl.draw_text_ex(body_font, s, rl.Vector2(x + 16, pos), body_size, 0, SECONDARY)
-          pos += body_size + 2
+          pos += body_size + 4
       if switch:
         draw_state(binary_state(item), x + 451, y + h / 2 - 20, item.enabled and is_action)
       elif is_action and item.enabled:
@@ -506,16 +541,16 @@ def patch_umbra_screens(settings: dict) -> None:
 
   menu_rows.row = row_allo
 
-  # 3. Wi-Fi cards: raise SSID floor from 13px -> min_compact_size with clean ellipsis & status gap
+  # 3. Wi-Fi cards: delimiter-aware SSID wrapping, >=min_compact_size floor, >=8px status gap
   @lru_cache(128)
   def wifi_title_allo(ssid):
-    sizes = tuple(s for s in (25, 23, 21, 20, 18, 16) if s >= min_sz) or (min_sz,)
+    sizes = tuple(s for s in (24, 22, 20, 18, 16) if s >= min_sz) or (min_sz,)
     for sz in sizes:
-      wrapped = menu_rows.lines(ssid, sz, True, 174)
-      if len(wrapped) * (sz + 1) <= 52:
+      wrapped = wrap_ssid(menu_rows.lines, ssid, sz, 174, max_lines=2)
+      if len(wrapped) * (sz + 2) <= 52 and not any(line.endswith("…") for line in wrapped):
         return sz, wrapped
     sz = sizes[-1]
-    return sz, clamp_lines(menu_rows.lines, ssid, sz, True, 174, 2)
+    return sz, wrap_ssid(menu_rows.lines, ssid, sz, 174, max_lines=2)
 
   def paint_network_allo(self, _):
     x, y = self.rect.x, self.rect.y
@@ -524,11 +559,13 @@ def patch_umbra_screens(settings: dict) -> None:
     card(self.rect, secondary=active, pressed=self.is_pressed)
     self._wifi_icon.render(rl.Rectangle(x + 10, y + 14, 53, 41))
     size, title = wifi_title_allo(self.text)
-    top = y + 7 + (52 - len(title) * (size + 1)) / 2
+    block_h = len(title) * (size + 2)
+    top = y + 7 + max(0, (54 - block_h) / 2)
     for i, line in enumerate(title):
-      umbra_wifi.text(line, x + 71, top + i * (size + 1), size, INK if self.enabled or active else MUTED, FontWeight.BOLD)
+      umbra_wifi.text(line, x + 71, top + i * (size + 2), size, INK if self.enabled or active else MUTED, FontWeight.BOLD)
     tint = SECONDARY if active else ICON_PURPLE if self.enabled else MUTED
-    umbra_wifi.text(self.value.capitalize(), x + 71, y + 73, max(19, min_sz), tint, FontWeight.ROMAN)
+    status_y = max(top + block_h + 8, y + 73)
+    umbra_wifi.text(self.value.capitalize(), x + 71, status_y, max(19, min_sz), tint, FontWeight.ROMAN)
     if self._show_forget_btn:
       self._forget_btn.render(rl.Rectangle(x + w - 55, y + 55, 53, 47))
 
@@ -663,7 +700,7 @@ def render_compact_alert(settings: dict, self, rect, alert, animated_y: float) -
 
   background_alpha = int(255 * 0.9 * self._alpha.x)
   title_color = rl.Color(255, 255, 255, background_alpha)
-  subtitle_color = rl.Color(255, 255, 255, int(255 * 0.78 * self._alpha.x))
+  subtitle_color = rl.Color(255, 255, 255, int(255 * 0.90 * self._alpha.x))
   color = (
     rl.Color(255, 0, 21, background_alpha)
     if alert.critical
@@ -720,17 +757,17 @@ def _layout_alert_rows(fonts, title: str, subtitle: str, width: float, height: f
   while True:
     rows = []
     bottom = 0.0
-    for text, role, size, spacing in (
-      (title, FontRole.DISPLAY, title_size, -0.015 * title_size),
-      (subtitle, FontRole.ROMAN, subtitle_size, 0.015 * subtitle_size),
-    ):
+    for idx, (text, role, size, spacing) in enumerate((
+      (title, FontRole.DISPLAY, title_size, 0.015 * title_size),
+      (subtitle, FontRole.ROMAN, subtitle_size, 0.025 * subtitle_size),
+    )):
       if not text:
         continue
 
       def measure(line, r=role, s=size, sp=spacing):
         return fonts.measure(line, r, s, spacing=sp)
 
-      y = max(0.0, bottom - 2.0)
+      y = 0.0 if idx == 0 else bottom + 6.0
       for paragraph in text.split("\n"):
         lines = _wrap_display(paragraph, lambda line: measure(line).width, width) or [DisplayText("")]
         for line in lines:
@@ -801,10 +838,10 @@ def render_nav_pill(settings: dict, self, state, rect, chip, eased) -> bool:
   )
   dist_sz = 30
   street_sz = max(20, _min_size(settings))
-  self.fonts.draw(distance, FontRole.BOLD, dist_sz, x, pill.y + 6, self._fade(rl.WHITE))
+  self.fonts.draw(distance, FontRole.BOLD, dist_sz, x, pill.y + 5, self._fade(rl.WHITE))
   side = nav.signal_side
   line = f"Signal {side}" if side else self._lines(nav.text, room, street_sz, max_lines=1)[0]
-  self.fonts.draw(line, FontRole.ROMAN, street_sz, x, pill.y + 39, self._fade(rl.Color(232, 226, 248, 255)))
+  self.fonts.draw(line, FontRole.ROMAN, street_sz, x, pill.y + 37, self._fade(rl.Color(238, 232, 252, 255)))
   self._alpha = alpha
   return True
 

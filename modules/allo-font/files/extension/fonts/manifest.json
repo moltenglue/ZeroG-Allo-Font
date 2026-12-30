@@ -15,40 +15,45 @@
       "stem": "Allo-Regular",
       "font_px": 165,
       "axes": {
-        "opsz": 10,
-        "wght": 430,
+        "opsz": 9,
+        "wght": 200,
         "ROND": 50
       },
       "features": [
+        "tnum",
+        "calt",
         "ss02",
         "ss03"
       ],
+      "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
+      "tracking_scale": 1.04,
       "atlas": [
         2048,
         2048
       ],
-      "used_height": 1132,
+      "used_height": 1040,
       "glyph_count": 190,
       "H_metrics": {
-        "h": 121,
-        "yoff": 40,
-        "xadv": 123
+        "h": 122,
+        "yoff": 39,
+        "xadv": 127
       },
       "zero_metrics": {
         "h": 123,
         "yoff": 39,
         "xadv": 105
       },
+      "colon_yoff": 57,
       "files": [
         {
           "file": "Allo-Regular.png",
-          "bytes": 228874,
-          "sha256": "478e375aa2a1acc410751c1436ce960f9ac8ffc029f229adf42da3a5b42f12ea"
+          "bytes": 220130,
+          "sha256": "6a01a39727bd927e52723680198bd1e580455d0d1271f33a671c52c5d363076f"
         },
         {
           "file": "Allo-Regular.txt",
-          "bytes": 17995,
-          "sha256": "6e8bde6f8e73980f327fbd75dabab89e8b5a3a50edea957a383d85d7ba2365f8"
+          "bytes": 17985,
+          "sha256": "119eff105bb05a01d18c16d167a112ac3a8d8518ea577dd9cad16800ab62500c"
         }
       ]
     },
@@ -57,13 +62,63 @@
       "font_px": 165,
       "axes": {
         "opsz": 10,
+        "wght": 350,
+        "ROND": 50
+      },
+      "features": [
+        "tnum",
+        "calt",
+        "ss02",
+        "ss03"
+      ],
+      "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
+      "tracking_scale": 1.03,
+      "atlas": [
+        2048,
+        2048
+      ],
+      "used_height": 1112,
+      "glyph_count": 190,
+      "H_metrics": {
+        "h": 121,
+        "yoff": 40,
+        "xadv": 126
+      },
+      "zero_metrics": {
+        "h": 123,
+        "yoff": 39,
+        "xadv": 105
+      },
+      "colon_yoff": 57,
+      "files": [
+        {
+          "file": "Allo-Medium.png",
+          "bytes": 224214,
+          "sha256": "0444b997fedcf14abb1112400fac12ccff2505f38565b5d040566c491f667bcf"
+        },
+        {
+          "file": "Allo-Medium.txt",
+          "bytes": 17999,
+          "sha256": "f0d8090cd5c01e1cf61ca86ea359598f9c8caeaa743c878ad263edd5c1cef458"
+        }
+      ]
+    },
+    {
+      "stem": "Allo-SemiBold",
+      "font_px": 165,
+      "axes": {
+        "opsz": 11,
         "wght": 520,
         "ROND": 50
       },
       "features": [
+        "tnum",
+        "calt",
         "ss02",
         "ss03"
       ],
+      "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
+      "tracking_scale": 1.02,
       "atlas": [
         2048,
         2048
@@ -73,65 +128,24 @@
       "H_metrics": {
         "h": 121,
         "yoff": 40,
-        "xadv": 123
+        "xadv": 125
       },
       "zero_metrics": {
         "h": 123,
         "yoff": 39,
-        "xadv": 107
+        "xadv": 106
       },
-      "files": [
-        {
-          "file": "Allo-Medium.png",
-          "bytes": 229291,
-          "sha256": "53f381a59b7914062eea997c4175959cf314e0381d183d5342f1e4c1b062c458"
-        },
-        {
-          "file": "Allo-Medium.txt",
-          "bytes": 17990,
-          "sha256": "4f9461ccfac78553ecd04b5f10860c46b6155522b4b81e755c50189ba6ad0532"
-        }
-      ]
-    },
-    {
-      "stem": "Allo-SemiBold",
-      "font_px": 165,
-      "axes": {
-        "opsz": 12,
-        "wght": 620,
-        "ROND": 50
-      },
-      "features": [
-        "ss02",
-        "ss03",
-        "tnum"
-      ],
-      "atlas": [
-        2048,
-        2048
-      ],
-      "used_height": 1175,
-      "glyph_count": 190,
-      "H_metrics": {
-        "h": 121,
-        "yoff": 40,
-        "xadv": 122
-      },
-      "zero_metrics": {
-        "h": 123,
-        "yoff": 39,
-        "xadv": 105
-      },
+      "colon_yoff": 56,
       "files": [
         {
           "file": "Allo-SemiBold.png",
-          "bytes": 228437,
-          "sha256": "877f87e4e7fdd7cc54f96be5334f0f773ec13d58b6d5b2b6036df0b89b506e76"
+          "bytes": 228958,
+          "sha256": "823a4a637b7617ad804db89893ee171698464dd7d1225bdac2f9c854b7f719f3"
         },
         {
           "file": "Allo-SemiBold.txt",
-          "bytes": 17998,
-          "sha256": "c667b3ad0f46bef8498a4a26358fc182d22014003e38bbd4c38141f64c8c9dff"
+          "bytes": 17996,
+          "sha256": "7c5ba942daaa91cfd380e8432b9bae8f81fd871ad116b5df3279372cb8b96ace"
         }
       ]
     },
@@ -139,40 +153,45 @@
       "stem": "Allo-Bold",
       "font_px": 165,
       "axes": {
-        "opsz": 16,
-        "wght": 720,
+        "opsz": 12,
+        "wght": 650,
         "ROND": 50
       },
       "features": [
+        "tnum",
+        "calt",
         "ss02",
         "ss03"
       ],
+      "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
+      "tracking_scale": 1.02,
       "atlas": [
         2048,
         2048
       ],
-      "used_height": 1191,
+      "used_height": 1179,
       "glyph_count": 190,
       "H_metrics": {
-        "h": 122,
-        "yoff": 39,
-        "xadv": 120
+        "h": 121,
+        "yoff": 40,
+        "xadv": 124
       },
       "zero_metrics": {
-        "h": 124,
-        "yoff": 38,
-        "xadv": 109
+        "h": 123,
+        "yoff": 39,
+        "xadv": 108
       },
+      "colon_yoff": 56,
       "files": [
         {
           "file": "Allo-Bold.png",
-          "bytes": 229501,
-          "sha256": "03e1af73f7d5434fdf57aa2b1401c13fcb0a70d6b6632ded4850b6c5e8cdb53b"
+          "bytes": 228968,
+          "sha256": "c8f2d80ff7c788a14e70df3b09f01a9f6950a4cc124907c475bc1da3ef915d5b"
         },
         {
           "file": "Allo-Bold.txt",
-          "bytes": 17946,
-          "sha256": "654c185c55eaa026b888b4f79fc04bae126c1b7875362f50dc7f3b91f1ad7ebd"
+          "bytes": 17995,
+          "sha256": "493b894c0f3855fc586e427a5ae44bb639f8ae9c28433acc0f0445aa136f512f"
         }
       ]
     },
@@ -181,18 +200,22 @@
       "font_px": 165,
       "axes": {
         "opsz": 30,
-        "wght": 720,
+        "wght": 700,
         "ROND": 45
       },
       "features": [
         "tnum",
+        "calt",
+        "case",
         "ss03"
       ],
+      "contextual_case_chars": "+-\u2013\u2212",
+      "tracking_scale": 1.0,
       "atlas": [
         512,
         512
       ],
-      "used_height": 402,
+      "used_height": 403,
       "glyph_count": 17,
       "H_metrics": null,
       "zero_metrics": {
@@ -200,16 +223,17 @@
         "yoff": 37,
         "xadv": 103
       },
+      "colon_yoff": null,
       "files": [
         {
           "file": "Allo-Speed.png",
-          "bytes": 18901,
-          "sha256": "3337cfae435edd149a60f9d52954a1538af75d3dcd68dbf200309f62da4ff1a0"
+          "bytes": 18951,
+          "sha256": "11bd14584d01b2326ce3e89c80889f8dc844d08e697433a5832518a5653d7030"
         },
         {
           "file": "Allo-Speed.txt",
-          "bytes": 1844,
-          "sha256": "e09c73b732711f6e17ce3f7517f58cd0cb29dd7aace6cd74ae464a5e9cae370a"
+          "bytes": 1841,
+          "sha256": "ddafd77cf856045008910806608d96a847be7464b9bf1f5ec6cbfad76122a186"
         }
       ]
     }
