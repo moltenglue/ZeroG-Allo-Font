@@ -77,11 +77,14 @@ Open **Galaxy → ZeroG → Installed → Allo Readability Font**, disable or un
 
 ## Validation & Status
 
-- **Offline checks passed** against `StarPilotHQ/StarPilot` (`testing`):
+- **Browse listing:** Categories `Themes`, `Utilities` · `experimental: true` · `testedOn: ["7.1.5"]` · Report bugs via [GitHub Issues](https://github.com/moltenglue/ZeroG-Allo-Font/issues) (**Galaxy → ZeroG → Installed → Report a problem**).
+- **Author hardware-tested:** Confirmed working on physical **comma 4** running **StarPilot `7.1.5`** (`"testedOn": ["7.1.5"]`).
+- **Offline checks passed** against `StarPilotHQ/StarPilot` (`testing`, commit `67d50b7e093dfe3d748fd52921f99de4e072d919`):
   - `python3 -B catalog.py --starpilot /path/to/StarPilot` (`format: 10`, `allo-font 1.1.0 passed local checks`)
+  - `python3 -B catalog.py --check --featured --only allo-font` (exit `0`, public GitHub Issues verified)
   - `python3 -B zerog.py test allo-font --starpilot /path/to/StarPilot` (`"ok": true`, `11/11` bindings resolved, `skipped: []`)
-  - `6/6` offline unit & integration tests passed (`test_allo_plugin.py`): manifest/policy validators, BMFont/PNG limits, `wght <= 200` / `opsz <= 12` constraints, universal `tnum` uniform digit widths across all 5 atlases, raised contextual colon (`yoffset <= 60`), compact `FontWeight.NORMAL == FontWeight.MEDIUM` alias mapping (4 unique atlases loaded on comma 4, `Allo-Medium` retained for `BIG_UI`), delimiter-aware `wrap_ssid`, positive alert spacing & `>=6 px` gap, zero-side-effect imports, disabled pass-through, temp cleanup, fallback flags, optical lift parity, and single-unload texture cleanup.
-- **Not yet hardware-tested:** `testedOn` is intentionally omitted from `module.json` because this package has not yet been verified on a physical comma 4 device. Confirm legibility — especially **`wght=200` thin-stroke readability in bright daylight glare** — along with GPU VRAM usage and frame timing on a parked comma 4 before driving.
+  - `6/6` offline unit & integration tests passed (`test_allo_plugin.py`): manifest/policy validators (`testedOn`, `categories`, no legacy `issues` flag), BMFont/PNG limits, `wght <= 200` / `opsz <= 12` constraints, universal `tnum` uniform digit widths across all 5 atlases, raised contextual colon (`yoffset <= 60`), compact `FontWeight.NORMAL == FontWeight.MEDIUM` alias mapping (4 unique atlases loaded on comma 4, `Allo-Medium` retained for `BIG_UI`), delimiter-aware `wrap_ssid`, positive alert spacing & `>=6 px` gap, zero-side-effect imports, disabled pass-through, temp cleanup, fallback flags, optical lift parity, and single-unload texture cleanup.
+- **Note:** Comparison screenshots in `docs/screenshots/` are deterministic Pillow BMFont composites (not live OpenGL ES device captures). Because `Allo-Regular` uses `wght=200` hairline strokes, evaluate daylight-glare legibility on your device; switch `readability_preset` or disable in Galaxy anytime while parked.
 
 ## License & Credits
 

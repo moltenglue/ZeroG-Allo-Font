@@ -4,6 +4,13 @@
   "author": "moltenglue",
   "version": "1.1.0",
   "experimental": true,
+  "categories": [
+    "Themes",
+    "Utilities"
+  ],
+  "testedOn": [
+    "7.1.5"
+  ],
   "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — tuned for comma 4 with wght=200/opsz=9 small text bodies, opsz<=12 UI axes, universal tabular figures (tnum), contextual alternates (calt/case), disambiguated 1/I/l/0/O glyphs, and unscrunched spacing.",
   "notes": "Open Galaxy → ZeroG → Installed → Allo Readability Font → Settings to adjust presets, density trimming, speed numerals, mixed-case alerts, or minimum comma 4 font size (16–24 px). Standalone UI extension: no SCons rebuild and no driving changes. Disable and restart while parked to restore stock StarPilot fonts.",
   "pictures": [
