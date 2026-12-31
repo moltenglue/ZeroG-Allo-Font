@@ -27,6 +27,7 @@
       ],
       "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
       "tracking_scale": 1.04,
+      "alpha_gamma": 0.82,
       "atlas": [
         2048,
         2048
@@ -47,8 +48,8 @@
       "files": [
         {
           "file": "Allo-Regular.png",
-          "bytes": 220130,
-          "sha256": "6a01a39727bd927e52723680198bd1e580455d0d1271f33a671c52c5d363076f"
+          "bytes": 220674,
+          "sha256": "92d4c835fb7ff16ccdecf5c588db14a5c4cd22bf494beb157bcfecfe175b20a9"
         },
         {
           "file": "Allo-Regular.txt",
@@ -73,6 +74,7 @@
       ],
       "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
       "tracking_scale": 1.03,
+      "alpha_gamma": 1.0,
       "atlas": [
         2048,
         2048
@@ -119,6 +121,7 @@
       ],
       "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
       "tracking_scale": 1.02,
+      "alpha_gamma": 1.0,
       "atlas": [
         2048,
         2048
@@ -165,6 +168,7 @@
       ],
       "contextual_case_chars": "()+-:=@[]{}\u00a1\u00bf\u00d7\u00f7\u2013\u2014\u2212",
       "tracking_scale": 1.02,
+      "alpha_gamma": 1.0,
       "atlas": [
         2048,
         2048
@@ -211,6 +215,7 @@
       ],
       "contextual_case_chars": "+-\u2013\u2212",
       "tracking_scale": 1.0,
+      "alpha_gamma": 1.0,
       "atlas": [
         512,
         512

@@ -14,10 +14,13 @@ def on_ui_main(next_call, settings, *args, **kwargs):
 
 def on_shared_gui_fonts(next_call, settings, *args, **kwargs):
   shared = next_call(*args, **kwargs)
-  if settings.get("enabled", True) and settings.get("allo_speed_numerals", True):
+  if settings.get("enabled", True):
     from . import allo_runtime
 
-    allo_runtime.attach_speed_font(shared)
+    if settings.get("allo_speed_numerals", True):
+      allo_runtime.attach_speed_font(shared)
+    if settings.get("onroad_contrast_boost", True):
+      allo_runtime.attach_onroad_medium_font(shared)
   return shared
 
 
@@ -68,6 +71,15 @@ def on_compact_alert(next_call, settings, *args, **kwargs):
   return next_call(*args, **kwargs)
 
 
+def on_nav_render(next_call, settings, *args, **kwargs):
+  if settings.get("enabled", True) and settings.get("readability_preset", "Large & Airy") != "Allo Font Only":
+    from . import allo_runtime
+
+    if allo_runtime.render_nav_waiting(settings, *args, **kwargs):
+      return None
+  return next_call(*args, **kwargs)
+
+
 def on_nav_pill(next_call, settings, *args, **kwargs):
   if settings.get("enabled", True) and settings.get("readability_preset", "Large & Airy") != "Allo Font Only":
     from . import allo_runtime
@@ -100,5 +112,32 @@ def on_clock(next_call, settings, *args, **kwargs):
     from . import allo_runtime
 
     if allo_runtime.render_compact_clock(settings, *args, **kwargs):
+      return None
+  return next_call(*args, **kwargs)
+
+
+def on_stopped_timer(next_call, settings, *args, **kwargs):
+  if settings.get("enabled", True) and settings.get("readability_preset", "Large & Airy") != "Allo Font Only":
+    from . import allo_runtime
+
+    if allo_runtime.render_compact_stopped_timer(settings, *args, **kwargs):
+      return None
+  return next_call(*args, **kwargs)
+
+
+def on_now_playing_seek(next_call, settings, *args, **kwargs):
+  if settings.get("enabled", True) and settings.get("readability_preset", "Large & Airy") != "Allo Font Only":
+    from . import allo_runtime
+
+    if allo_runtime.render_now_playing_seek(settings, *args, **kwargs):
+      return None
+  return next_call(*args, **kwargs)
+
+
+def on_now_playing_elsewhere(next_call, settings, *args, **kwargs):
+  if settings.get("enabled", True) and settings.get("readability_preset", "Large & Airy") != "Allo Font Only":
+    from . import allo_runtime
+
+    if allo_runtime.render_now_playing_elsewhere(settings, *args, **kwargs):
       return None
   return next_call(*args, **kwargs)

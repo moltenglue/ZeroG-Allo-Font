@@ -2,17 +2,14 @@
   "id": "allo-font",
   "name": "Allo Readability Font",
   "author": "moltenglue",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "experimental": true,
   "categories": [
     "Themes",
     "Utilities"
   ],
-  "testedOn": [
-    "7.1.5"
-  ],
-  "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — tuned for comma 4 with wght=200/opsz=9 small text bodies, opsz<=12 UI axes, universal tabular figures (tnum), contextual alternates (calt/case), disambiguated 1/I/l/0/O glyphs, and unscrunched spacing.",
-  "notes": "Open Galaxy → ZeroG → Installed → Allo Readability Font → Settings to adjust presets, density trimming, speed numerals, mixed-case alerts, or minimum comma 4 font size (16–24 px). Standalone UI extension: no SCons rebuild and no driving changes. Disable and restart while parked to restore stock StarPilot fonts.",
+  "description": "Replaces StarPilot's Inter and DINish UI fonts with Allo v1.2.5 (OFL 1.1) — tuned for comma 4 with wght=200/opsz=9 small bodies + OLED alpha-gamma lift, opt-in Onroad Contrast Boost (wght=350), universal tnum, calt/case punctuation, abbreviated nav streets, tabular stopped timer, and raised micro-text floors.",
+  "notes": "Open Galaxy → ZeroG → Installed → Allo Readability Font → Settings to adjust presets, Onroad Contrast Boost, density trimming, speed numerals, mixed-case alerts, or minimum comma 4 font size (16–24 px). Standalone UI extension: no SCons rebuild and no driving changes. Disable and restart while parked to restore stock StarPilot fonts.",
   "pictures": [
     "pictures/preview_home_settings.png",
     "pictures/preview_onroad_alerts.png"
@@ -38,9 +35,16 @@
       "default": "Large & Airy"
     },
     {
+      "id": "onroad_contrast_boost",
+      "label": "Onroad Contrast Boost",
+      "description": "Use Allo-Medium (wght=350) on live camera overlays (alert subtitles and nav labels) while keeping wght=200 on parked menus.",
+      "type": "toggle",
+      "default": true
+    },
+    {
       "id": "reduce_density",
       "label": "Reduce Screen Density",
-      "description": "Trim tiny micro-captions on comma 4 (8px weather credit, 7-char Home commit hash, and verbose secondary clauses).",
+      "description": "Trim tiny micro-captions on comma 4 (8px weather credit, 7-char Home commit hash, verbose clauses, nav street suffixes, and stopped timer words).",
       "type": "toggle",
       "default": true
     },
@@ -109,6 +113,11 @@
         "when": "enabled",
         "optional": true
       },
+      "openpilot.starpilot.ui.onroad_navigation:NavigationCard.render": {
+        "handler": "on_nav_render",
+        "when": "enabled",
+        "optional": true
+      },
       "openpilot.starpilot.ui.onroad_navigation:NavigationCard._render_pill": {
         "handler": "on_nav_pill",
         "when": "enabled",
@@ -126,6 +135,21 @@
       },
       "openpilot.starpilot.ui.onroad:OnroadView._clock": {
         "handler": "on_clock",
+        "when": "enabled",
+        "optional": true
+      },
+      "openpilot.starpilot.ui.onroad:OnroadView._stopped_timer": {
+        "handler": "on_stopped_timer",
+        "when": "enabled",
+        "optional": true
+      },
+      "openpilot.starpilot.ui.onroad_now_playing:NowPlayingWidget._seek_bar": {
+        "handler": "on_now_playing_seek",
+        "when": "enabled",
+        "optional": true
+      },
+      "openpilot.starpilot.ui.onroad_now_playing:NowPlayingWidget._elsewhere": {
+        "handler": "on_now_playing_elsewhere",
         "when": "enabled",
         "optional": true
       }

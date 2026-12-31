@@ -17,6 +17,7 @@ import tempfile
 FONTS_DIR = Path(__file__).resolve().parent / "fonts"
 _CHAR_ID_RE = re.compile(r"^char id=(\d+)\b", re.MULTILINE)
 _SPEED_FONT_HANDLE = None
+_ONROAD_MEDIUM_HANDLE = None
 _GUI_PATCHED = False
 _HOME_PATCHED = False
 _UMBRA_PATCHED = False
@@ -37,6 +38,10 @@ def _min_size(settings: dict) -> int:
 
 def _reduce_density(settings: dict) -> bool:
   return bool(settings.get("reduce_density", True))
+
+
+def _onroad_boost(settings: dict) -> bool:
+  return bool(settings.get("onroad_contrast_boost", True))
 
 
 def optical_lift(size: float, preset: str) -> float:
@@ -120,7 +125,7 @@ def install_gui_fonts(settings: dict) -> None:
   preset = _preset(settings)
 
   def allo_load_fonts(self):
-    global _SPEED_FONT_HANDLE
+    global _SPEED_FONT_HANDLE, _ONROAD_MEDIUM_HANDLE
     orig_load(self)
     rl = application.rl
     mapping = _weight_stem_map(application.FontWeight, bool(application.BIG_UI))
@@ -154,6 +159,13 @@ def install_gui_fonts(settings: dict) -> None:
         if _SPEED_FONT_HANDLE is not None:
           rl.unload_font(_SPEED_FONT_HANDLE)
         _SPEED_FONT_HANDLE = load_allo_bmfont(rl, "Allo-Speed")
+      if not application.BIG_UI and _onroad_boost(settings):
+        if _ONROAD_MEDIUM_HANDLE is not None:
+          rl.unload_font(_ONROAD_MEDIUM_HANDLE)
+        _ONROAD_MEDIUM_HANDLE = load_allo_bmfont(rl, "Allo-Medium")
+      elif _ONROAD_MEDIUM_HANDLE is not None:
+        rl.unload_font(_ONROAD_MEDIUM_HANDLE)
+        _ONROAD_MEDIUM_HANDLE = None
     except Exception:
       # Fail soft to stock Inter handles if any texture upload fails.
       for font in loaded_by_stem.values():
@@ -164,7 +176,7 @@ def install_gui_fonts(settings: dict) -> None:
       self._fonts = old_fonts
 
   def allo_unload_assets(self):
-    global _SPEED_FONT_HANDLE
+    global _SPEED_FONT_HANDLE, _ONROAD_MEDIUM_HANDLE
     rl = application.rl
     # Avoid double-unloading shared Allo font handles stored under multiple weights.
     seen = set()
@@ -174,12 +186,15 @@ def install_gui_fonts(settings: dict) -> None:
         seen.add(font.texture.id)
         unique_fonts[k] = font
     self._fonts = unique_fonts
-    if _SPEED_FONT_HANDLE is not None:
-      try:
-        if _SPEED_FONT_HANDLE.texture.id not in seen:
-          rl.unload_font(_SPEED_FONT_HANDLE)
-      finally:
-        _SPEED_FONT_HANDLE = None
+    for handle_name in ("_SPEED_FONT_HANDLE", "_ONROAD_MEDIUM_HANDLE"):
+      handle = globals()[handle_name]
+      if handle is not None:
+        try:
+          if handle.texture.id not in seen:
+            seen.add(handle.texture.id)
+            rl.unload_font(handle)
+        finally:
+          globals()[handle_name] = None
     return orig_unload(self)
 
   def allo_patch_text(self):
@@ -215,6 +230,13 @@ def install_gui_fonts(settings: dict) -> None:
 def attach_speed_font(shared: dict) -> dict:
   if _SPEED_FONT_HANDLE is not None and isinstance(shared, dict):
     shared["DINish-Speed.fnt"] = _SPEED_FONT_HANDLE
+  return shared
+
+
+def attach_onroad_medium_font(shared: dict) -> dict:
+  """Expose Allo-Medium (wght=350) exclusively to onroad BitmapFonts via Inter-Medium.fnt."""
+  if _ONROAD_MEDIUM_HANDLE is not None and isinstance(shared, dict):
+    shared["Inter-Medium.fnt"] = _ONROAD_MEDIUM_HANDLE
   return shared
 
 
@@ -338,7 +360,7 @@ def patch_home_compact(settings: dict) -> None:
     if state.model_label:
       width = fit(state.model_label, 38, 340, 21, 46, FontRole.BOLD)
       chevron(30 + round(width), 68)
-    width = fit(state.drive_label, 24, 174, 23, 94, FontRole.MEDIUM)
+    width = fit(state.drive_label, 24, 174, 23, 94, FontRole.ROMAN)
     if state.drive_menu_available:
       chevron(32 + round(width), 107)
 
@@ -350,7 +372,7 @@ def patch_home_compact(settings: dict) -> None:
       metadata = " · ".join(value for value in (state.commit_date, short_commit) if value)
     if metadata:
       metadata, size = fit_size(metadata, 22, 185, FontRole.ROMAN)
-      parked_baseline = 94 + self.fonts.vertical_ink("P", FontRole.MEDIUM, 24)[1]
+      parked_baseline = 94 + self.fonts.vertical_ink("P", FontRole.ROMAN, 24)[1]
       y = parked_baseline - self.fonts.vertical_ink("D12", FontRole.ROMAN, size)[1]
       top, bottom = self.fonts.vertical_ink(metadata, FontRole.ROMAN, size)
       center = y + (top + bottom) / 2
@@ -577,6 +599,14 @@ def patch_umbra_screens(settings: dict) -> None:
     umbra_wifi.text("Searching", r.x + 92, r.y + 20, 26, INK, FontWeight.BOLD)
     umbra_wifi.text("for networks", r.x + 92, r.y + 56, max(19, min_sz), MUTED, FontWeight.ROMAN)
 
+  orig_wifi_text = umbra_wifi.text
+
+  def wifi_text_allo(label, x, y, size, color, weight=FontWeight.MEDIUM):
+    floor = max(16, min_sz - 2)
+    adj_y = y - 2 if size <= 16 and floor > size else y
+    return orig_wifi_text(label, x, adj_y, max(size, floor), color, weight)
+
+  umbra_wifi.text = wifi_text_allo
   umbra_wifi.network_title = wifi_title_allo
   umbra_wifi.paint_network = paint_network_allo
   umbra_wifi.paint_scan = paint_scan_allo
@@ -595,6 +625,14 @@ def patch_umbra_screens(settings: dict) -> None:
   def bt_subtitle_allo(s, width):
     return menu_rows.lines(s, max(20, min_sz), False, width)
 
+  orig_bt_txt = umbra_bluetooth.txt
+
+  def bt_txt_allo(s, x, y, size, tint=INK, weight=FontWeight.BOLD):
+    floor = max(17, min_sz - 1)
+    adj_y = y - 1 if size <= 17 and floor > size else y
+    return orig_bt_txt(s, x, adj_y, max(size, floor), tint, weight)
+
+  umbra_bluetooth.txt = bt_txt_allo
   umbra_bluetooth.fit = bt_fit_allo
   umbra_bluetooth.subtitle = bt_subtitle_allo
 
@@ -723,6 +761,7 @@ def render_compact_alert(settings: dict, self, rect, alert, animated_y: float) -
   )
 
   mixed = bool(settings.get("mixed_case_alerts", True))
+  subtitle_role = FontRole.MEDIUM if _onroad_boost(settings) else FontRole.ROMAN
   text = _format_alert_case(str(tr(alert.text1)), mixed)
   subtitle = _format_alert_case(str(tr(alert.text2)), mixed)
   if event_name == "personalityChanged" and text.lower().startswith("driving personality: "):
@@ -733,9 +772,11 @@ def render_compact_alert(settings: dict, self, rect, alert, animated_y: float) -
   subtitle_size = max(24, min(32, _min_size(settings) + 8))
   top = 4 if alert.size.value == "full" else 20
   width, box_h = rect.width - 48, rect.height - top - 12
-  key = (text, subtitle, width, box_h, min_title, subtitle_size, mixed)
+  key = (text, subtitle, width, box_h, min_title, subtitle_size, mixed, subtitle_role)
   if key != self._compact_layout_key:
-    self._compact_pages = _layout_alert_rows(self.fonts, text, subtitle, width, box_h, min_title, subtitle_size)
+    self._compact_pages = _layout_alert_rows(
+      self.fonts, text, subtitle, width, box_h, min_title, subtitle_size, subtitle_role=subtitle_role
+    )
     self._compact_layout_key = key
     self._page_started = rl.get_time() if len(self._compact_pages) > 1 else 0.0
   page = 0
@@ -747,11 +788,14 @@ def render_compact_alert(settings: dict, self, rect, alert, animated_y: float) -
   return True
 
 
-def _layout_alert_rows(fonts, title: str, subtitle: str, width: float, height: float, min_title: int, subtitle_size: int):
+def _layout_alert_rows(
+  fonts, title: str, subtitle: str, width: float, height: float, min_title: int, subtitle_size: int, subtitle_role=None
+):
   from openpilot.starpilot.ui.onroad_alerts import _wrap_display
   from openpilot.starpilot.ui.presentation import FontRole
   from openpilot.system.ui.lib.display_translation import DisplayText
 
+  sub_role = FontRole.ROMAN if subtitle_role is None else subtitle_role
   title_size = 76 if len(title) <= 12 else 62 if len(title) <= 18 else 46
   title_size = max(min_title, title_size)
   while True:
@@ -759,7 +803,7 @@ def _layout_alert_rows(fonts, title: str, subtitle: str, width: float, height: f
     bottom = 0.0
     for idx, (text, role, size, spacing) in enumerate((
       (title, FontRole.DISPLAY, title_size, 0.015 * title_size),
-      (subtitle, FontRole.ROMAN, subtitle_size, 0.025 * subtitle_size),
+      (subtitle, sub_role, subtitle_size, 0.025 * subtitle_size),
     )):
       if not text:
         continue
@@ -783,12 +827,85 @@ def _layout_alert_rows(fonts, title: str, subtitle: str, width: float, height: f
         row_h = fonts.measure(line or " ", role, size, spacing=spacing).height
         if page and y - offset + row_h > height:
           pages.append(page)
-          pin = title_rows if role == FontRole.ROMAN and title_rows and rows[len(title_rows)][4] + row_h <= height else []
+          pin = title_rows if role == sub_role and title_rows and rows[len(title_rows)][4] + row_h <= height else []
           page = pin.copy()
           offset = y - (rows[len(title_rows)][4] if pin else 0.0)
         page.append((line, role, size, spacing, y - offset))
       return [*pages, page]
     title_size = max(min_title, title_size - 2)
+
+
+_NAV_PREFIX_RE = re.compile(
+  r"^(?:Continue onto|Head (?:north|south|east|west|northeast|northwest|southeast|southwest) on|Keep (?:left|right) onto|Merge onto|Turn (?:left|right) onto)\s+",
+  re.IGNORECASE,
+)
+_NAV_INTERSTATE_RE = re.compile(r"\bInterstate\s+(\d+)\b", re.IGNORECASE)
+_NAV_SUFFIXES = (
+  ("Boulevard", "Blvd"),
+  ("Parkway", "Pkwy"),
+  ("Expressway", "Expy"),
+  ("Freeway", "Fwy"),
+  ("Turnpike", "Tpke"),
+  ("Highway", "Hwy"),
+  ("Avenue", "Ave"),
+  ("Street", "St"),
+  ("Terrace", "Ter"),
+  ("Circle", "Cir"),
+  ("Court", "Ct"),
+  ("Drive", "Dr"),
+  ("Place", "Pl"),
+  ("Square", "Sq"),
+  ("Road", "Rd"),
+  ("Lane", "Ln"),
+)
+_NAV_SUFFIX_RES = tuple((re.compile(rf"\b{full}\b", re.IGNORECASE), abbr) for full, abbr in _NAV_SUFFIXES)
+
+
+def compact_street_name(text: str) -> str:
+  """Shorten verbose navigation prefixes and road suffixes so key names fit on comma 4."""
+  raw = str(text).strip()
+  if not raw:
+    return raw
+  stripped = _NAV_PREFIX_RE.sub("", raw, count=1).strip()
+  out = stripped or raw
+  out = _NAV_INTERSTATE_RE.sub(r"I-\1", out)
+  for pat, abbr in _NAV_SUFFIX_RES:
+    out = pat.sub(abbr, out)
+  return out
+
+
+def render_nav_waiting(settings: dict, self, state) -> bool:
+  from openpilot.starpilot.ui.onroad_navigation import _source_mark
+  from openpilot.starpilot.ui.presentation import FontRole, Profile
+  from openpilot.starpilot.ui.raylib import rl
+
+  nav = getattr(state, "navigation", None)
+  if self.fonts.profile != Profile.COMPACT or nav is None or not nav.waiting:
+    return False
+  rect = self.bounds(state)
+  if rect is None:
+    self.cancel()
+    return True
+  if nav.reminder and nav.key != self._reminded[0]:
+    self._reminded = (nav.key, self.monotonic())
+  rl.draw_rectangle_rounded(rect, 0.4, 8, rl.Color(15, 13, 23, 235))
+  role = FontRole.MEDIUM if _onroad_boost(settings) else FontRole.ROMAN
+  lines = nav.text.split("\n")
+  floor = max(20, _min_size(settings))
+  size = min(rect.height * 0.52, floor) if len(lines) == 1 else min(rect.height * 0.38, floor)
+  while size > 16:
+    step = size * 1.25
+    total_h = size + step * (len(lines) - 1)
+    max_w = max((self.fonts.measure(line, role, size).width for line in lines), default=0.0)
+    if max_w <= rect.width - size - 24 and total_h <= rect.height - 6:
+      break
+    size -= 1
+  step = size * 1.25
+  top = rect.y + (rect.height - size - step * (len(lines) - 1)) / 2
+  _source_mark(True, rect.x + 10, rect.y + (rect.height - size) / 2, size)
+  for index, line in enumerate(lines):
+    self.fonts.draw(line, role, size, rect.x + size + 16, top + index * step, rl.WHITE)
+  return True
 
 
 def render_nav_pill(settings: dict, self, state, rect, chip, eased) -> bool:
@@ -838,10 +955,12 @@ def render_nav_pill(settings: dict, self, state, rect, chip, eased) -> bool:
   )
   dist_sz = 30
   street_sz = max(20, _min_size(settings))
+  street_role = FontRole.MEDIUM if _onroad_boost(settings) else FontRole.ROMAN
+  nav_text = compact_street_name(nav.text) if _reduce_density(settings) else nav.text
   self.fonts.draw(distance, FontRole.BOLD, dist_sz, x, pill.y + 5, self._fade(rl.WHITE))
   side = nav.signal_side
-  line = f"Signal {side}" if side else self._lines(nav.text, room, street_sz, max_lines=1)[0]
-  self.fonts.draw(line, FontRole.ROMAN, street_sz, x, pill.y + 37, self._fade(rl.Color(238, 232, 252, 255)))
+  line = f"Signal {side}" if side else self._lines(nav_text, room, street_sz, max_lines=1)[0]
+  self.fonts.draw(line, street_role, street_sz, x, pill.y + 37, self._fade(rl.Color(238, 232, 252, 255)))
   self._alpha = alpha
   return True
 
@@ -911,9 +1030,11 @@ def render_nav_card(settings: dict, self, state, rect) -> bool:
   if x + self.fonts.measure(distance, FontRole.BOLD, distance_size).width + mark / 2 < mark_x:
     _source_mark(nav.key[0].startswith(PHONE_SOURCE_PREFIX), mark_x, mark_y, mark)
   y += distance_size + 2
-  lines = self._lines(nav.text, width, text_size, max_lines=1 if far or lanes else 2)
+  street_role = FontRole.MEDIUM if _onroad_boost(settings) else FontRole.ROMAN
+  nav_text = compact_street_name(nav.text) if _reduce_density(settings) else nav.text
+  lines = self._lines(nav_text, width, text_size, max_lines=1 if far or lanes else 2)
   for i, line_txt in enumerate(lines):
-    self.fonts.draw(line_txt, FontRole.ROMAN, text_size, x, y + i * (text_size + 2), self._fade(rl.Color(232, 226, 248, 255)))
+    self.fonts.draw(line_txt, street_role, text_size, x, y + i * (text_size + 2), self._fade(rl.Color(232, 226, 248, 255)))
   if nav.arrived:
     return True
   top = rect.y + header
@@ -931,18 +1052,19 @@ def render_nav_card(settings: dict, self, state, rect) -> bool:
     eta_width = self.fonts.measure(eta, FontRole.SEMI_BOLD, eta_size).width
     self.fonts.draw(eta, FontRole.SEMI_BOLD, eta_size, right - eta_width, bar_center - eta_size * 0.56, self._fade(rl.Color(235, 225, 255, 255)))
     bar_right -= eta_width + 12
+  chip = 22
   if lanes:
     lane_top = top + 6
     lane_height = bar_center - 8 - 6 - lane_top
     lane_left = rect.x + padding
     if cue:
-      lane_left += self._cue(cue, lane_left, lane_top + (lane_height - 20) / 2, 20) + 8
+      lane_left += self._cue(cue, lane_left, lane_top + (lane_height - chip) / 2, chip) + 8
     self._lane_strip(lanes, lane_left, lane_top, right, lane_height)
   else:
     if cue:
-      self._cue(cue, rect.x + padding, top + 7, 20)
+      self._cue(cue, rect.x + padding, top + 7, chip)
     else:
-      self._then(nav, rect.x + padding, top + 7, 20)
+      self._then(nav, rect.x + padding, top + 7, chip)
   if nav.totals_known and self._total > 0 and not side:
     thick = 5
     bar = rl.Rectangle(rect.x + padding, bar_center - thick / 2, bar_right - (rect.x + padding), thick)
@@ -1052,4 +1174,99 @@ def render_compact_clock(settings: dict, self, state, center_shift: float = 0) -
   color = rl.Color(*rgba(state.customization, "text", profile, CLOCK_WIDGET))
   self.fonts.draw(text, role, size, x + 1, y + 1, rl.Color(0, 0, 0, min(color.a, 180)))
   self.fonts.draw(text, role, size, x, y, color)
+  return True
+
+
+def render_compact_stopped_timer(settings: dict, self, state, seconds: int) -> bool:
+  from openpilot.starpilot.ui.onroad_customization import STOPPED_TIMER_WIDGET
+  from openpilot.starpilot.ui.onroad_state import slc_action_occludes
+  from openpilot.starpilot.ui.onroad_stopped_timer import duration_color, timer_size
+  from openpilot.starpilot.ui.presentation import FontRole, Profile
+  from openpilot.starpilot.ui.raylib import rl
+
+  if self.fonts.profile != Profile.COMPACT or not _reduce_density(settings):
+    return False
+  position = state.customization["layouts"]["compact"].get(STOPPED_TIMER_WIDGET)
+  if position is None or not position["enabled"]:
+    return True
+  width, height = timer_size("compact")
+  if slc_action_occludes(self.fonts.profile, state, (position["x"], position["y"], position["x"] + width, position["y"] + height)):
+    return True
+
+  secs = max(0, int(seconds))
+  timer_txt = f"{secs // 60}:{secs % 60:02d}"
+  label_txt = "STOPPED"
+  label_sz = max(19, _min_size(settings) - 1)
+  timer_sz = 76
+  while timer_sz > 44 and self.fonts.measure(timer_txt, FontRole.BOLD, timer_sz).width > width - 16:
+    timer_sz -= 2
+
+  l_top, l_bot = self.fonts.vertical_ink(label_txt, FontRole.SEMI_BOLD, label_sz)
+  t_top, t_bot = self.fonts.vertical_ink(timer_txt, FontRole.BOLD, timer_sz)
+  gap = 6
+  total_h = (l_bot - l_top) + gap + (t_bot - t_top)
+  start_y = position["y"] + (height - total_h) / 2
+
+  l_w = self.fonts.measure(label_txt, FontRole.SEMI_BOLD, label_sz).width
+  lx = position["x"] + (width - l_w) / 2
+  ly = start_y - l_top
+  shadow = rl.Color(0, 0, 0, 170)
+  self.fonts.draw(label_txt, FontRole.SEMI_BOLD, label_sz, lx + 2, ly + 2, shadow)
+  self.fonts.draw(label_txt, FontRole.SEMI_BOLD, label_sz, lx, ly, rl.Color(255, 255, 255, 215))
+
+  t_w = self.fonts.measure(timer_txt, FontRole.BOLD, timer_sz).width
+  tx = position["x"] + (width - t_w) / 2
+  ty = start_y + (l_bot - l_top) + gap - t_top
+  color = rl.Color(*duration_color(secs), 255)
+  self.fonts.draw(timer_txt, FontRole.BOLD, timer_sz, tx + 2, ty + 2, shadow)
+  self.fonts.draw(timer_txt, FontRole.BOLD, timer_sz, tx, ty, color)
+  return True
+
+
+def render_now_playing_seek(settings: dict, self, rect, track) -> bool:
+  from openpilot.starpilot.soloist.now_playing import elapsed_ms
+  from openpilot.starpilot.ui.onroad_now_playing import PAD, TEXT, TIMES, clock_text
+  from openpilot.starpilot.ui.presentation import FontRole
+  from openpilot.starpilot.ui.raylib import rl
+
+  left, right, y = rect.x + PAD, rect.x + rect.width - PAD, rect.y + 112
+  rl.draw_rectangle_rounded(rl.Rectangle(left, y, right - left, 10), 1.0, 8, rl.Color(255, 255, 255, 46))
+  duration = track.get("durationMs")
+  if not duration:
+    return True
+  elapsed = min(duration, elapsed_ms(track, self.clock() * 1000) if track.get("position") else 0)
+  done = (right - left) * elapsed / duration
+  if done > 0:
+    rl.draw_rectangle_rounded(rl.Rectangle(left, y, max(10, done), 10), 1.0, 8, TEXT)
+  ts_size = max(20, _min_size(settings))
+  total = clock_text(duration)
+  self.fonts.draw(clock_text(elapsed), FontRole.NORMAL, ts_size, left, y + 14, TIMES)
+  self.fonts.draw(total, FontRole.NORMAL, ts_size, right - self.fonts.measure(total, FontRole.NORMAL, ts_size).width, y + 14, TIMES)
+  return True
+
+
+def render_now_playing_elsewhere(settings: dict, self, rect, button, track, opacity, now, big) -> bool:
+  from openpilot.starpilot.ui.onroad_now_playing import INK, MUTED, PLAY_R, TEXT, _speaker, _spinner, nfc
+  from openpilot.starpilot.ui.presentation import FontRole
+  from openpilot.starpilot.ui.raylib import rl
+
+  if big:
+    return False
+  name = nfc(track.get("device") or "StarPilot")
+  busy = self._busy(track, now)
+  pressed = self._pressed("play_here", now)
+  h = rect.height
+  self._background(rect, h / 2, opacity, None)
+  if pressed > 0:
+    rl.draw_rectangle_rounded(rect, 1.0, 24, rl.Color(255, 255, 255, round(40 * pressed)))
+  disc = rl.Vector2(rect.x + h / 2, rect.y + h / 2)
+  rl.draw_circle_v(disc, PLAY_R, TEXT)
+  if busy:
+    _spinner(disc, 1, now, INK)
+  else:
+    _speaker(disc, 1.1, INK)
+  width = rect.x + rect.width - 24 - (rect.x + h + 4)
+  sub_size = max(20, _min_size(settings))
+  self._line("Spotify is on another device", FontRole.SEMI_BOLD, 24, rect.x + h + 4, rect.y + 34, width, TEXT, "title")
+  self._line(f"Tap to play on {name}", FontRole.NORMAL, sub_size, rect.x + h + 4, rect.y + 62, width, MUTED, "artist")
   return True
